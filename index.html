@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pupil work · Talent Tuition</title>
+<style>
+:root{--ink:#16161a;--mute:#5d5d66;--line:#e3e3e8;--soft:#f5f5f7;--red:#D6424A;--sel:#1f2a44;--selsoft:#eceff5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.top{background:#000;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top img{height:30px;width:auto;display:block}
+.strip{background:#F3F2F2;border-bottom:3px solid var(--red);padding:6px 20px;font-size:13px;color:var(--red);font-weight:700;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.strip .who{color:var(--mute);font-weight:400}
+.strip a{color:var(--mute)}
+.wrap{max-width:1000px;margin:0 auto;background:#fff;min-height:calc(100vh - 90px)}
+.card{max-width:440px;margin:30px auto;padding:24px;background:#fff}
+.card h1{font-size:20px;margin:0 0 10px}
+.card p{margin:0 0 12px}
+input[type=email],input[type=text],input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #bbb;border-radius:6px;background:#fff;color:var(--ink)}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:8px;padding:9px 16px;min-height:42px;font-size:15px;font-weight:600}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.link{background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font-size:14px}
+.msg{min-height:1.4em;margin:10px 0;color:var(--mute)}
+.msg.err{color:var(--red)}
+.foot{font-size:13px;color:var(--mute);padding:18px 20px 28px;border-top:1px solid var(--line);margin-top:20px}
+.kids{display:flex;gap:4px;padding:12px 20px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.kids button{background:none;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;padding:10px 20px;min-height:44px;font-weight:600;color:var(--mute);flex:none}
+.kids button[aria-selected=true]{border-color:var(--line);background:#fff;color:var(--ink);margin-bottom:-1px;box-shadow:inset 0 3px 0 var(--sel)}
+.pad{padding:16px 20px}
+.todo{border:1px solid var(--line);border-left:4px solid var(--sel);background:var(--soft);border-radius:8px;padding:10px 14px}
+.todo h2{font-size:13px;margin:0 0 4px;color:var(--mute);font-weight:600}
+.todo ul{margin:0;padding:0;list-style:none;font-size:14px}.todo li{padding:2px 0}.todo .none{font-size:14px;color:var(--mute)}
+.subs{display:flex;gap:6px;overflow-x:auto;padding:4px 20px 12px}
+.subs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;white-space:nowrap}
+.subs button[aria-pressed=true]{background:var(--sel);color:#fff;border-color:var(--sel);font-weight:700}
+.subs .past{color:var(--mute);border-style:dashed}
+.subs .sep{flex:none;align-self:center;font-size:12px;color:var(--mute);padding:0 4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 20px 14px;border-bottom:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tools .chips button{border:0;background:var(--soft);border-radius:8px;padding:8px 12px;min-height:40px;font-size:14px}
+.tools .chips button[aria-pressed=true]{background:var(--selsoft);color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel);font-weight:700}
+.tools input{margin-left:auto;width:220px}
+details.yr{border-bottom:1px solid var(--line)}
+details.yr>summary{list-style:none;display:flex;gap:10px;align-items:baseline;padding:14px 20px;cursor:pointer;font-weight:700;min-height:48px}
+details.yr>summary::-webkit-details-marker{display:none}
+details.yr>summary::before{content:"\25B8";color:var(--mute);transition:transform .15s}details.yr[open]>summary::before{transform:rotate(90deg)}
+details.yr>summary span{font-weight:400;color:var(--mute);font-size:14px}
+.mon{padding:6px 20px;font-size:12px;font-weight:700;color:var(--mute);background:var(--soft);border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 20px;min-height:52px}
+.row:hover{background:var(--soft)}
+.row .d{font-size:13px;color:var(--mute);white-space:nowrap}
+.row .t{font-weight:600;font-size:15px}.row .t small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:3px 8px;background:var(--soft);white-space:nowrap}
+.st{font-size:13px;white-space:nowrap;color:var(--mute)}.st.due{color:var(--ink);font-weight:700}
+.det{padding:12px 20px 16px 94px;background:var(--soft);border-top:1px dashed var(--line);font-size:14px;display:grid;gap:10px}
+.det .l{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.det .k{color:var(--mute);min-width:90px}
+.det .ins{white-space:pre-wrap}
+.more{display:block;margin:10px 20px 16px;border:1px dashed var(--line);background:none;border-radius:8px;padding:10px;width:calc(100% - 40px);min-height:44px;color:var(--mute)}
+.note{margin:14px 20px 0;padding:10px 14px;border:1px dashed var(--line);border-radius:8px;font-size:14px;color:var(--mute)}
+.empty{padding:30px 20px;color:var(--mute);text-align:center}
+#viewer{position:fixed;inset:0;background:#e9e9ec;z-index:10;display:none;flex-direction:column}
+#viewer.on{display:flex}
+#vbar{display:flex;gap:10px;align-items:center;padding:8px 12px;background:#000;color:#fff}
+#vbar .vt{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vbar .btn{background:#fff;color:#000;border-color:#fff;min-height:38px;padding:6px 14px}
+#vbody{flex:1;overflow:auto;padding:12px 8px;-webkit-user-select:none;user-select:none}
+#vbody .vmsg{text-align:center;color:var(--mute);padding:40px 10px}
+.pg{position:relative;margin:0 auto 12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pg canvas,.pg img{display:block;width:100%}
+.wm{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wm span{position:absolute;white-space:nowrap;transform:rotate(-30deg);color:rgba(0,0,0,.09);font-size:18px}
+@media print{body{display:none}}
+@media (max-width:600px){
+ .row{grid-template-columns:48px minmax(0,1fr);padding:10px 12px;row-gap:4px}.row .tag,.row .st{grid-column:2;justify-self:start}
+ .det{padding:12px}.pad,.tools,.subs,.kids{padding-left:12px;padding-right:12px}.mon,details.yr>summary{padding-left:12px;padding-right:12px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chips button{flex:none}.tools input{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="top"><span></span><img src="https://lh3.googleusercontent.com/d/1Ca-zZgRQlsDSEt7IiRAKfos26Nj-nX3F" alt="Talent Tuition"></div>
+<div class="strip"><span id="stripT">Pupil work</span><span class="who" id="who"></span></div>
+<main class="wrap" id="main"><div class="card"><p class="msg">Loading…</p></div></main>
+<div id="viewer" role="dialog" aria-modal="true" aria-labelledby="vt">
+ <div id="vbar"><button class="btn" id="vclose">Close</button><span class="vt" id="vt"></span><button class="btn" id="vdl" hidden>Download</button></div>
+ <div id="vbody"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function(){
+'use strict';
+var API='https://script.google.com/macros/s/AKfycbwLmdlGBomoNXrvkXmWPM81x7V7OfJhXlN8gF5qhp3CjtXHuQpqIfUjA8Aax0ugaHe1Bg/exec';
+var LS='ttPortalSession';
+var Q=new URLSearchParams(location.search);
+var main=document.getElementById('main');
+var PHONE='';
+var D=null, S={kid:0,sub:null,type:'all',q:'',open:{},lim:{}};
+var TODAY='';
+
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function call(o){
+  return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+}
+function token(){try{return localStorage.getItem(LS)||'';}catch(e){return '';}}
+function setToken(t){try{t?localStorage.setItem(LS,t):localStorage.removeItem(LS);}catch(e){}}
+function foot(){return '<div class="foot">This page is not monitored for messages.'+(PHONE?' For queries, please contact Talent Tuition on '+esc(PHONE)+'.':'')+'</div>';}
+function who(html){document.getElementById('who').innerHTML=html||'';}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function pd(s){var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?{y:+m[1],m:+m[2],d:+m[3]}:null;}
+function dShort(s){var p=pd(s);return p?p.d+' '+MON[p.m-1]:'';}
+function dLong(s){var p=pd(s);return p?p.d+' '+MON[p.m-1]+' '+p.y:'';}
+function localDay(iso){if(!iso)return '';var d=new Date(iso);if(isNaN(d))return String(iso).slice(0,10);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function ay(s){var p=pd(s);return p?(p.m>=9?p.y:p.y-1):0;}
+
+/* ---------- start ---------- */
+call({api:'hello'}).then(function(r){PHONE=(r&&r.phone)||'';route(r);}).catch(function(){route(null);});
+
+function route(h){
+  var v=Q.get('v'),id=Q.get('id'),t=Q.get('t');
+  if((v==='w'||v==='p')&&id){emailLink(v,id,Q.get('k')||'');return;}
+  if(t){document.getElementById('stripT').textContent='Pupil work · tutor view';loadHome({api:'home',t:t});return;}
+  if(h&&h.on===false){main.innerHTML='<div class="card"><h1>Pupil work</h1><p>The pupil work page is not available at present. Work is still sent by email.</p></div>'+foot();return;}
+  if(token())loadHome({api:'home',token:token()});else signIn();
+}
+
+/* ---------- family sign-in ---------- */
+function signIn(prefill){
+  who('');
+  main.innerHTML='<div class="card"><h1>See your child’s work</h1>'+
+    '<p>Enter the email address Talent Tuition has for you. We will email you a 6-digit code.</p>'+
+    '<label for="em" class="msg" style="display:block;margin:0 0 4px">Email address</label>'+
+    '<input id="em" type="email" autocomplete="email" value="'+esc(prefill||'')+'">'+
+    '<p style="margin-top:12px"><button class="btn p" id="send">Send me a code</button></p><p class="msg" id="m" role="status"></p></div>'+foot();
+  var em=document.getElementById('em'),b=document.getElementById('send'),m=document.getElementById('m');
+  em.focus();
+  em.onkeydown=function(e){if(e.key==='Enter')b.click();};
+  b.onclick=function(){
+    var e=em.value.trim();if(!e){m.className='msg err';m.textContent='Please enter your email address.';return;}
+    b.disabled=true;m.className='msg';m.textContent='Sending…';
+    call({api:'code',email:e}).then(function(r){
+      b.disabled=false;
+      if(!r.ok){m.className='msg err';m.textContent=r.msg||'Please try again.';return;}
+      codeStep(e,r.msg);
+    }).catch(function(){b.disabled=false;m.className='msg err';m.textContent='Something went wrong. Please try again.';});
+  };
+}
+function codeStep(email,note){
+  main.innerHTML='<div class="card"><h1>Enter your code</h1><p>'+esc(note)+'</p>'+
+    '<label for="cd" class="msg" style="display:block;margin:0 0 4px">6-digit code</label>'+
+    '<input id="cd" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6">'+
+    '<p style="margin-top:12px"><button class="btn p" id="go">Sign in</button></p><p class="msg" id="m" role="status"></p>'+
+    '<p><button class="link" id="again">Send a new code</button> &nbsp; <button class="link" id="other">Use a different email</button></p></div>'+foot();
+  var cd=document.getElementById('cd'),b=document.getElementById('go'),m=document.getElementById('m');
+  cd.focus();
+  cd.onkeydown=function(e){if(e.key==='Enter')b.click();};
+  b.onclick=function(){
+    b.disabled=true;m.className='msg';m.textContent='Checking…';
+    call({api:'verify',email:email,code:cd.value}).then(function(r){
+      b.disabled=false;
+      if(!r.ok){m.className='msg err';m.textContent=r.msg;return;}
+      setToken(r.token);loadHome({api:'home',token:r.token});
+    }).catch(function(){b.disabled=false;m.className='msg err';m.textContent='Something went wrong. Please try again.';});
+  };
+  document.getElementById('again').onclick=function(){signIn(email);};
+  document.getElementById('other').onclick=function(){signIn('');};
+}
+
+/* ---------- home ---------- */
+var AUTH=null;
+function loadHome(req){
+  AUTH=req.t?{t:req.t}:{token:req.token};
+  main.innerHTML='<div class="card"><p class="msg">Loading the work…</p></div>';
+  call(req).then(function(r){
+    if(!r.ok){
+      if(r.auth===false&&!req.t){setToken('');signIn();return;}
+      main.innerHTML='<div class="card"><p class="msg err">'+esc(r.msg)+'</p></div>'+foot();return;
+    }
+    D=r;TODAY=r.today;
+    if(r.tutor)who('Opened from the tutor interface');
+    else who(esc(r.who)+' · <a href="#" id="out">Sign out</a>');
+    var out=document.getElementById('out');
+    if(out)out.onclick=function(e){e.preventDefault();setToken('');D=null;signIn();};
+    if(!r.kids.length){main.innerHTML='<div class="card"><p>No pupils are linked to this email address. If you think this is wrong, please contact Talent Tuition'+(PHONE?' on '+esc(PHONE):'')+'.</p></div>'+foot();return;}
+    S={kid:0,sub:firstSub(0),type:'all',q:'',open:{},lim:{}};
+    render();
+  }).catch(function(){main.innerHTML='<div class="card"><p class="msg err">Something went wrong. Please refresh the page.</p></div>'+foot();});
+}
+function firstSub(n){var s=D.kids[n].subjects;return s.length?s[0].name:'all';}
+
+var TYPES=[['all','All'],['hw','Homework',function(t){return t==='Homework';}],
+  ['as','Assessments',function(t){return /assessment|Baseline/i.test(t);}],
+  ['pp','Practice papers',function(t){return t==='Practice Paper';}],
+  ['ot','Other',function(t){return !/^(Homework|Practice Paper|Baseline)$/.test(t)&&!/assessment/i.test(t);}]];
+
+function status(i){
+  if(!i.due)return['',''];
+  return i.due>=TODAY?['due','Due '+dShort(i.due)]:['','Was due '+dShort(i.due)];
+}
+function render(){
+  var k=D.kids[S.kid],all=k.items,q=S.q.trim().toLowerCase();
+  var tf=TYPES.filter(function(t){return t[0]===S.type;})[0];
+  var list=all.filter(function(i){return (S.sub==='all'||i.subject===S.sub)&&(S.type==='all'||tf[2](i.type))&&(!q||(i.title+' '+i.subject+' '+i.type).toLowerCase().indexOf(q)>=0);});
+  var h='';
+  if(D.kids.length>1)h+='<div class="kids" role="tablist">'+D.kids.map(function(c,n){return '<button role="tab" aria-selected="'+(n===S.kid)+'" data-kid="'+n+'">'+esc(c.first)+'</button>';}).join('')+'</div>';
+  if(D.tutor&&k.name)h+='<div class="pad" style="padding-bottom:0"><b>'+esc(k.name)+'</b></div>';
+  var todo=all.filter(function(i){return i.due&&i.due>=TODAY;}).sort(function(a,b){return a.due<b.due?-1:1;});
+  h+='<div class="pad"><div class="todo"><h2>To do</h2>'+(todo.length?'<ul>'+todo.slice(0,3).map(function(i){return '<li>'+esc(i.title)+' · '+esc(i.subject)+' · due '+dShort(i.due)+'</li>';}).join('')+(todo.length>3?'<li style="color:var(--mute)">and '+(todo.length-3)+' more, shown below</li>':'')+'</ul>':'<div class="none">Nothing due</div>')+'</div></div>';
+  var cur=k.subjects.filter(function(s){return s.current;}),past=k.subjects.filter(function(s){return !s.current;});
+  h+='<div class="subs" aria-label="Subjects">'+cur.map(function(s){return '<button aria-pressed="'+(S.sub===s.name)+'" data-sub="'+esc(s.name)+'">'+esc(s.name)+'</button>';}).join('')+
+    (past.length?'<span class="sep">Earlier:</span>'+past.map(function(s){return '<button class="past" aria-pressed="'+(S.sub===s.name)+'" data-sub="'+esc(s.name)+'">'+esc(s.name)+'</button>';}).join(''):'')+
+    '<button aria-pressed="'+(S.sub==='all')+'" data-sub="all">All subjects</button></div>';
+  var inSub=all.filter(function(i){return S.sub==='all'||i.subject===S.sub;});
+  var types=TYPES.filter(function(t){return t[0]==='all'||inSub.some(function(i){return t[2](i.type);});});
+  h+='<div class="tools"><div class="chips">'+types.map(function(t){return '<button aria-pressed="'+(S.type===t[0])+'" data-type="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>'+
+    '<input id="q" type="search" placeholder="Search titles" aria-label="Search titles" value="'+esc(S.q)+'"></div>';
+  var ps=past.filter(function(s){return s.name===S.sub;})[0];
+  if(ps&&ps.ended)h+='<div class="note">'+esc(ps.name)+': tutoring ended '+dLong(ps.ended)+'. All work is kept here.</div>';
+  var years=[];list.forEach(function(i){var y=ay(localDay(i.set));if(years.indexOf(y)<0)years.push(y);});
+  years.sort(function(a,b){return b-a;});
+  if(!list.length)h+='<div class="empty">'+(all.length?'No work matches.':'No work yet.')+'</div>';
+  years.forEach(function(y,yi){
+    var its=list.filter(function(i){return ay(localDay(i.set))===y;}),lim=S.lim[y]||25,rows='',lastM='';
+    its.slice(0,lim).forEach(function(i){
+      var day=localDay(i.set),p=pd(day),m=p?MONL[p.m-1]+' '+p.y:'';
+      if(m!==lastM){rows+='<div class="mon">'+m+'</div>';lastM=m;}
+      var st=status(i),open=!!S.open[i.id];
+      rows+='<button class="row" data-id="'+i.id+'" aria-expanded="'+open+'"><span class="d">'+dShort(day)+'</span><span class="t">'+esc(i.title)+(S.sub==='all'?'<small>'+esc(i.subject)+'</small>':'')+'</span>'+
+        (i.type?'<span class="tag">'+esc(i.type)+'</span>':'<span></span>')+'<span class="st '+st[0]+'">'+st[1]+'</span></button>'+(open?detail(i):'');
+    });
+    if(its.length>lim)rows+='<button class="more" data-more="'+y+'">Show '+Math.min(25,its.length-lim)+' more of '+(its.length-lim)+' remaining</button>';
+    h+='<details class="yr"'+(yi===0?' open':'')+'><summary>'+y+'/'+String((y+1)%100).padStart(2,'0')+' <span>'+its.length+' item'+(its.length>1?'s':'')+'</span></summary>'+rows+'</details>';
+  });
+  var qf=document.activeElement&&document.activeElement.id==='q';
+  main.innerHTML=h+foot();
+  if(qf){var e=document.getElementById('q');e.focus();e.setSelectionRange(e.value.length,e.value.length);}
+}
+function detail(i){
+  var r=['<div class="l"><span class="k">Set</span>'+dLong(localDay(i.set))+(i.due?' · due '+dLong(i.due):'')+'</div>'];
+  if(i.instr)r.push('<div class="l"><span class="k">Instructions</span><span class="ins">'+esc(i.instr)+'</span></div>');
+  var b=[];
+  if(i.paper)b.push('<button class="btn p" data-paper="'+i.id+'" data-title="'+esc(i.title)+'">View the paper</button>');
+  for(var n=0;n<i.files;n++)b.push('<button class="btn" data-file="'+i.id+'" data-n="'+n+'" data-title="'+esc(i.title)+'">'+(i.files>1?'Open file '+(n+1):'Open the work')+'</button>');
+  if(b.length)r.push('<div class="l"><span class="k">Work</span>'+b.join('')+'</div>');
+  else r.push('<div class="l"><span class="k">Work</span>No file: see the instructions.</div>');
+  return '<div class="det">'+r.join('')+'</div>';
+}
+main.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b||!D)return;
+  if(b.dataset.kid){S.kid=+b.dataset.kid;S.sub=firstSub(S.kid);S.type='all';S.open={};S.lim={};}
+  else if(b.dataset.sub){S.sub=b.dataset.sub;S.type='all';S.lim={};}
+  else if(b.dataset.type){S.type=b.dataset.type;S.lim={};}
+  else if(b.dataset.more){S.lim[b.dataset.more]=(S.lim[b.dataset.more]||25)+25;}
+  else if(b.dataset.id){S.open[b.dataset.id]=!S.open[b.dataset.id];}
+  else if(b.dataset.paper){openView(b.dataset.title,Object.assign({api:'paper',v:'w',id:b.dataset.paper},AUTH),true);return;}
+  else if(b.dataset.file){openView(b.dataset.title,Object.assign({api:'file',id:b.dataset.file,n:b.dataset.n},AUTH),false);return;}
+  else return;
+  render();
+});
+main.addEventListener('input',function(e){if(e.target.id==='q'){S.q=e.target.value;render();}});
+
+/* ---------- email links (?v=w / ?v=p) ---------- */
+function emailLink(v,id,k){
+  document.getElementById('stripT').textContent=v==='p'?'Assessment Bank preview':'Pupil work';
+  var tk=token();
+  if(v==='w'&&tk){
+    main.innerHTML='<div class="card"><p class="msg">Opening…</p></div>';
+    call({api:'paper',v:'w',id:id,token:tk}).then(function(r){
+      if(r.ok){gateDone(r,true);}else gate(v,id,k);
+    }).catch(function(){gate(v,id,k);});
+    return;
+  }
+  gate(v,id,k);
+}
+function gate(v,id,k){
+  var ask=v==='p'?'Enter your tutor email address to view this paper.':'Enter the email address this work was sent to.';
+  main.innerHTML='<div class="card"><h1>View the paper</h1><p>'+ask+'</p><input id="em" type="email" autocomplete="email" aria-label="Email address">'+
+    '<p style="margin-top:12px"><button class="btn p" id="go">View the paper</button></p><p class="msg" id="m" role="status"></p></div>'+foot();
+  var em=document.getElementById('em'),b=document.getElementById('go'),m=document.getElementById('m');
+  em.focus();em.onkeydown=function(e){if(e.key==='Enter')b.click();};
+  b.onclick=function(){
+    b.disabled=true;m.className='msg';m.textContent='Checking…';
+    call({api:'paper',v:v,id:id,k:k,email:em.value}).then(function(r){
+      b.disabled=false;
+      if(!r.ok){m.className='msg err';m.textContent=r.msg||'Not available.';return;}
+      m.textContent='';gateDone(r,false);
+    }).catch(function(){b.disabled=false;m.className='msg err';m.textContent='Something went wrong. Please try again.';});
+  };
+}
+function gateDone(r,signedIn){
+  main.innerHTML='<div class="card"><p>The paper is open.</p><p><button class="btn" id="re">Show it again</button></p>'+
+    (signedIn?'':'<p style="font-size:14px;color:var(--mute)">Parents and guardians can also <a href="./">sign in</a> to see all work in one place.</p>')+'</div>'+foot();
+  document.getElementById('re').onclick=function(){showDoc(r.title,'application/pdf',r.data,r.mark,false,'');};
+  showDoc(r.title,'application/pdf',r.data,r.mark,false,'');
+}
+
+/* ---------- viewer ---------- */
+var V=document.getElementById('viewer'),VB=document.getElementById('vbody'),VDL=document.getElementById('vdl'),gen=0;
+document.getElementById('vclose').onclick=closeView;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&V.classList.contains('on'))closeView();});
+V.addEventListener('contextmenu',function(e){e.preventDefault();});
+function closeView(){gen++;V.classList.remove('on');VB.innerHTML='';VDL.hidden=true;document.body.style.overflow='';}
+function openView(title,req,isPaper){
+  gen++;var my=gen;
+  document.getElementById('vt').textContent=title;VDL.hidden=true;
+  VB.innerHTML='<div class="vmsg">Opening…</div>';V.classList.add('on');document.body.style.overflow='hidden';
+  call(req).then(function(r){
+    if(my!==gen)return;
+    if(!r.ok){VB.innerHTML='<div class="vmsg">'+esc(r.msg||'Not available.')+'</div>';return;}
+    if(isPaper)showDoc(r.title,'application/pdf',r.data,r.mark,false,'');
+    else showDoc(r.name||title,r.mime,r.data,'',true,r.name);
+  }).catch(function(){if(my===gen)VB.innerHTML='<div class="vmsg">Something went wrong. Please try again.</div>';});
+}
+function bytes(b64){var bin=atob(b64),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
+var workerReady=null;
+function pdfWorker(){
+  if(workerReady)return workerReady;
+  var W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  workerReady=fetch(W).then(function(x){return x.text();}).then(function(t){pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));})
+    .catch(function(){pdfjsLib.GlobalWorkerOptions.workerSrc=W;});
+  return workerReady;
+}
+function watermark(mark){
+  var wm=document.createElement('div');wm.className='wm';
+  for(var y=0;y<12;y++)for(var x=0;x<3;x++){var s=document.createElement('span');s.textContent=mark;s.style.top=(y*9)+'%';s.style.left=(x*36-10)+'%';wm.appendChild(s);}
+  return wm;
+}
+function showDoc(title,mime,b64,mark,canDownload,fname){
+  gen++;var my=gen;
+  document.getElementById('vt').textContent=title;V.classList.add('on');document.body.style.overflow='hidden';
+  VB.innerHTML='';
+  var data=bytes(b64);
+  if(canDownload){VDL.hidden=false;VDL.onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=fname||title;document.body.appendChild(a);a.click();a.remove();};}
+  var w=Math.min(900,window.innerWidth-16);
+  if(/^image\//.test(mime)){
+    var d=document.createElement('div');d.className='pg';d.style.width=w+'px';
+    var img=document.createElement('img');img.alt=title;img.src=URL.createObjectURL(new Blob([data],{type:mime}));d.appendChild(img);
+    if(mark)d.appendChild(watermark(mark));VB.appendChild(d);return;
+  }
+  if(mime!=='application/pdf'){VB.innerHTML='<div class="vmsg">This file cannot be shown here. Use Download to open it.</div>';return;}
+  VB.innerHTML='<div class="vmsg">Opening…</div>';
+  pdfWorker().then(function(){return pdfjsLib.getDocument({data:data}).promise;}).then(function(pdf){
+    if(my!==gen)return;VB.innerHTML='';var n=0;
+    (function next(){n++;if(n>pdf.numPages||my!==gen)return;pdf.getPage(n).then(function(pg){
+      var v1=pg.getViewport({scale:1}),sc=w/v1.width*(window.devicePixelRatio||1),vp=pg.getViewport({scale:sc});
+      var d=document.createElement('div');d.className='pg';d.style.width=w+'px';
+      var c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;d.appendChild(c);
+      if(mark)d.appendChild(watermark(mark));VB.appendChild(d);
+      pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise.then(next);
+    });})();
+  }).catch(function(){if(my===gen)VB.innerHTML='<div class="vmsg">The file could not be shown. Please try again.</div>';});
+}
+})();
+</script>
+</body>
+</html>
