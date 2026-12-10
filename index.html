@@ -272,6 +272,54 @@ mark{background:rgba(214,66,74,.18);color:inherit;border-radius:3px;padding:0 1p
  .vb.cl span{display:none}
  #vbody{padding:12px 6px 30px}
 }
+
+/* ---- score form (v1.8) ---- */
+.center.wide{max-width:640px}
+.fgrid{display:grid;gap:20px;margin-top:6px}
+.fl .hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+span.lb{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+select,input[type=number],input[type=date],textarea{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid var(--line2);border-radius:9px;background:var(--panel);color:var(--ink)}
+input[type=number]{-moz-appearance:textfield}
+textarea{min-height:84px;resize:vertical;line-height:1.45}
+select:focus,textarea:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(214,66,74,.18)}
+.dob{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:8px}
+.inis{display:flex;gap:16px}
+.inis div{display:flex;flex-direction:column;align-items:center}
+.inis small{font-size:13px;color:var(--mute);margin-top:4px}
+input.ini{width:64px;text-align:center;text-transform:uppercase;font-size:22px;font-weight:650;padding:9px 0}
+input.pc3{max-width:150px;text-transform:uppercase;letter-spacing:.14em;font-weight:650;font-size:20px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{border:1.5px solid var(--line2);background:var(--panel);border-radius:999px;padding:6px 15px;min-height:42px;font-size:15.5px;font-weight:550;color:var(--ink)}
+.pills button:hover{border-color:var(--ink)}
+.pills button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.marks{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.marks input[type=number]{width:96px}
+.marks .or{color:var(--mute);font-size:15px;margin-left:8px}
+.marks input.gr{width:110px}
+.files{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.files:empty{display:none}
+.files li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:5px 6px 5px 12px;font-size:15px;background:var(--soft)}
+.files li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files li small{color:var(--mute);font-size:13px;white-space:nowrap}
+.files li button{border:0;background:none;padding:6px;color:var(--mute);display:inline-flex;border-radius:6px}
+.files li button:hover{background:var(--hover);color:var(--ink)}
+.opt{font-weight:400;color:var(--mute);font-size:14px}
+.donebtns{display:flex;gap:10px;flex-wrap:wrap}
+.donebtns .btn{flex:1;justify-content:center}
+.back{margin:0 0 14px}
+.scard{padding:16px 18px 18px;margin-top:16px}
+.scard h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;margin:0 0 8px;color:var(--mute);font-weight:650}
+.scard p{margin:0 0 12px;color:var(--mute);font-size:15px}
+.portal{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;color:var(--ink)!important;border:1.5px solid var(--ink);border-radius:999px;padding:4px 14px 4px 10px;min-height:34px;font-size:15px;background:var(--panel)}
+.portal:hover{background:var(--hover)}
+.portal svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag.sc{color:var(--ink);border-color:var(--line2);background:var(--panel)}
+.st.sc{color:var(--ink);font-weight:600}
+@media (max-width:700px){
+ .marks input[type=number]{width:80px}
+ .portal{font-size:14px;padding:3px 12px 3px 8px}
+ .donebtns{flex-direction:column}
+}
 </style>
 </head>
 <body>
@@ -295,7 +343,7 @@ mark{background:rgba(214,66,74,.18);color:inherit;border-radius:3px;padding:0 1p
 <script>
 (function(){
 'use strict';
-var VER='1.7.1';
+var VER='1.8';
 var API='https://script.google.com/macros/s/AKfycbwLmdlGBomoNXrvkXmWPM81x7V7OfJhXlN8gF5qhp3CjtXHuQpqIfUjA8Aax0ugaHe1Bg/exec';
 var LS='ttPortalSession';
 var Q=new URLSearchParams(location.search);
@@ -336,6 +384,88 @@ $('theme').onclick=function(){var d=document.documentElement.getAttribute('data-
 themeLabel();
 
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+/* ---------- score form (the same on the pupil page and the parents' page) ---------- */
+var SUBJ=['English','Maths','Further Maths','Science','Biology','Chemistry','Physics','11 Plus','Other'];
+var MAXF=10,MAXPDF=12*1024*1024,MAXALL=24*1024*1024;
+function isoToday(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+var ICLIP='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg>';
+var IX='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+/* o: {kids:[{id,first}], kid:index, subjects:[], button:'Send'} */
+function scoreFormHtml(o){
+  var t=isoToday(),h='<div class="fgrid">';
+  if(o.kids&&o.kids.length>1)h+='<div class="fl"><span class="lb" id="sfKidL">Which child is the score for?</span><div class="pills" id="sfKid" role="group" aria-labelledby="sfKidL">'+
+    o.kids.map(function(k,n){return '<button type="button" aria-pressed="'+(n===o.kid)+'" data-k="'+n+'">'+esc(k.first)+'</button>';}).join('')+'</div></div>';
+  h+='<div class="fl"><span class="lb" id="sfSubL">Subject</span><div class="pills" id="sfSub" role="group" aria-labelledby="sfSubL">'+
+    o.subjects.map(function(s){return '<button type="button" aria-pressed="false" data-s="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div></div>'+
+    '<div class="fl"><label class="lb" for="sfT">What was the test?</label><input id="sfT" type="text" maxlength="120" autocomplete="off" placeholder="For example: Year 10 mock, Paper 2"></div>'+
+    '<div class="fl"><label class="lb" for="sfD">Date of the test</label><input id="sfD" type="date" min="2020-01-01" max="'+t+'" value="'+t+'"></div>'+
+    '<div class="fl"><span class="lb">Score</span><div class="marks"><input id="sfM" type="number" inputmode="decimal" min="0" step="any" aria-label="Marks scored"><span>out of</span>'+
+    '<input id="sfO" type="number" inputmode="decimal" min="1" step="any" aria-label="Marks available"><span class="or">or grade</span><input id="sfG" class="gr" type="text" maxlength="20" autocomplete="off" aria-label="Grade"></div>'+
+    '<p class="hint">Give the marks (for example 52 out of 80), or the grade if there are no marks.</p></div>'+
+    '<div class="fl"><span class="lb">Photos or a PDF of the test <span class="opt">(optional)</span></span><input id="sfF" type="file" accept="image/*,application/pdf" multiple hidden>'+
+    '<button type="button" class="btn" id="sfAdd">'+ICLIP+'Add photos or a PDF</button><ul class="files" id="sfList"></ul><p class="hint">Include every page, with the marks showing.</p></div>'+
+    '<div class="fl"><label class="lb" for="sfN">Anything to add? <span class="opt">(optional)</span></label><textarea id="sfN" maxlength="1000"></textarea></div>'+
+    '<div><button class="btn p w" id="sfGo">'+esc(o.button)+'</button><p class="msg" id="sfMsg" role="status"></p></div></div>';
+  return h;
+}
+/* o.send(payload) → promise of the reply; o.kid = starting child index; o.kids for parents. */
+function wireScoreForm(o){
+  var st={sub:'',kid:o.kid||0,files:[]},m=$('sfMsg'),go=$('sfGo');
+  var say=function(t,err){m.className='msg'+(err?' err':'');m.textContent=t;};
+  var pills=function(id,attr,fn){var box=$(id);if(!box)return;box.onclick=function(e){var b=e.target.closest('button');if(!b)return;
+    [].forEach.call(box.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',String(x===b));});fn(b.getAttribute(attr));};};
+  pills('sfSub','data-s',function(v){st.sub=v;});
+  pills('sfKid','data-k',function(v){st.kid=+v;});
+  var list=function(){$('sfList').innerHTML=st.files.map(function(f,n){return '<li><span>'+esc(f.name)+'</span><small>'+(f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB')+'</small><button type="button" data-x="'+n+'" aria-label="Remove '+esc(f.name)+'">'+IX+'</button></li>';}).join('');};
+  $('sfAdd').onclick=function(){$('sfF').click();};
+  $('sfF').onchange=function(){
+    var add=[].slice.call(this.files||[]);this.value='';
+    add.forEach(function(f){
+      if(st.files.length>=MAXF){say('Up to '+MAXF+' files, please.',true);return;}
+      if(!/^image\//.test(f.type)&&f.type!=='application/pdf'){say(f.name+': please use photos or a PDF.',true);return;}
+      if(f.type==='application/pdf'&&f.size>MAXPDF){say(f.name+' is too large (12 MB at most).',true);return;}
+      st.files.push(f);
+    });list();
+  };
+  $('sfList').onclick=function(e){var b=e.target.closest('button');if(!b)return;st.files.splice(+b.dataset.x,1);list();};
+  go.onclick=function(){
+    var mk=$('sfM').value.trim(),out=$('sfO').value.trim(),gr=$('sfG').value.trim(),t=$('sfT').value.trim(),d=$('sfD').value;
+    if(o.kids&&o.kids.length>1&&!$('sfKid').querySelector('[aria-pressed=true]'))return say('Please choose the child.',true);
+    if(!st.sub)return say('Please choose the subject.',true);
+    if(!t){$('sfT').focus();return say('Please say what the test was.',true);}
+    if(!d||d>isoToday())return say('Please give the date of the test (not in the future).',true);
+    if((mk||out)&&!(mk&&out))return say('Please give both numbers: the marks scored and the marks available.',true);
+    if(mk&&!(+mk>=0&&+out>0&&+mk<=+out))return say('Please check the marks: the first number cannot be more than the second.',true);
+    if(!mk&&!gr)return say('Please give the marks, or a grade.',true);
+    go.disabled=true;say(st.files.length?'Preparing the files…':'Sending…');
+    Promise.all(st.files.map(prepFile)).then(function(fs){
+      var total=fs.reduce(function(s,f){return s+f.data.length*0.75;},0);
+      if(total>MAXALL)throw new Error('big');
+      say('Sending…');
+      return o.send({subject:st.sub,title:t,date:d,marks:mk,outOf:out,grade:gr,note:$('sfN').value.trim(),files:fs,kid:st.kid});
+    }).then(function(r){
+      go.disabled=false;
+      if(!r||!r.ok){say((r&&r.msg)||'Something went wrong. Please try again.',true);if(r&&(r.again||r.auth===false)&&o.expired)o.expired(r);return;}
+      o.done(r);
+    }).catch(function(e){go.disabled=false;say(e&&e.message==='big'?'The files are too large together. Please send fewer photos or a smaller PDF.':e&&e.message==='img'?'A photo could not be read. Please take it again, or use a PDF.':'Something went wrong. Please try again.',true);});
+  };
+}
+/* Photos are made smaller (2000 px, JPEG) before sending; PDFs go as they are. */
+function prepFile(f){
+  return new Promise(function(ok,no){
+    if(f.type==='application/pdf'){var r=new FileReader();r.onload=function(){ok({name:f.name,type:'application/pdf',data:String(r.result).split(',')[1]});};r.onerror=function(){no(new Error('img'));};r.readAsDataURL(f);return;}
+    var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      var s=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+      c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      ok({name:f.name.replace(/\.[^.]+$/,'')+'.jpg',type:'image/jpeg',data:c.toDataURL('image/jpeg',0.82).split(',')[1]});
+    };
+    im.onerror=function(){URL.revokeObjectURL(u);no(new Error('img'));};
+    im.src=u;
+  });
+}
+
 /* One automatic retry: Google sometimes refuses a request outright (it then looks like a network error). */
 function call(o,again){
   var ctl=window.AbortController?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort();},90000):0;
@@ -373,6 +503,7 @@ call({api:'hello'}).then(function(r){PHONE=(r&&r.phone)||'';setContact();route(r
 function route(h){
   var v=Q.get('v'),id=Q.get('id'),t=Q.get('t');
   if((v==='w'||v==='p')&&id){emailLink(v,id,Q.get('k')||'');return;}
+  if(v==='r'&&id){removeLink(id,Q.get('k')||'');return;}
   if(t){strip('Tutor view');loadHome({api:'home',t:t});return;}
   if(h&&h.on===false){card('<h1>Pupil work</h1><p>The pupil work page is not available at present. Work is still sent by email.</p>');return;}
   if(token())loadHome({api:'home',token:token()});else signIn();
@@ -450,7 +581,8 @@ function pick(n){
 var TYPES=[['all','All'],['hw','Homework',function(t){return t==='Homework';}],
   ['as','Assessments',function(t){return /assessment|Baseline/i.test(t);}],
   ['pp','Practice papers',function(t){return t==='Practice Paper';}],
-  ['ot','Other',function(t){return !/^(Homework|Practice Paper|Baseline)$/.test(t)&&!/assessment/i.test(t);}]];
+  ['sc','Scores',function(t){return t==='Submitted score';}],
+  ['ot','Other',function(t){return !/^(Homework|Practice Paper|Baseline|Submitted score)$/.test(t)&&!/assessment/i.test(t);}]];
 
 function status(i){
   if(!i.due)return['',''];
@@ -497,7 +629,8 @@ function render(){
   if(q)years.forEach(function(y){S.yrs[y]=true;});
   var h='';
   if(D.kids.length>1)h+='<div class="kids" role="tablist" aria-label="Children">'+D.kids.map(function(c,n){return '<button role="tab" aria-selected="'+(n===S.kid)+'" data-kid="'+n+'">'+esc(c.first)+(c.items.some(isNew)?'<span class="dot" title="New work"></span>':'')+'</button>';}).join('')+'</div>';
-  h+='<div class="head"><h1 class="pname">'+esc(D.tutor&&k.name?k.name:k.first)+'</h1><span class="meta">'+all.length+' piece'+(all.length===1?'':'s')+' of work'+(todo.length?' · '+todo.length+' to do':'')+(all.filter(isNew).length?' · '+all.filter(isNew).length+' new':'')+'</span></div>';
+  var nsc=all.filter(function(i){return i.kind==='score';}).length,nw=all.length-nsc;
+  h+='<div class="head"><h1 class="pname">'+esc(D.tutor&&k.name?k.name:k.first)+'</h1><span class="meta">'+nw+' piece'+(nw===1?'':'s')+' of work'+(nsc?' · '+nsc+' score'+(nsc===1?'':'s'):'')+(todo.length?' · '+todo.length+' to do':'')+(all.filter(isNew).length?' · '+all.filter(isNew).length+' new':'')+'</span></div>';
   /* subjects, near the top */
   var cur=k.subjects.filter(function(s){return s.current;}),past=k.subjects.filter(function(s){return !s.current;});
   var sb=function(s,cls){return '<button'+(cls?' class="'+cls+'"':'')+' aria-pressed="'+(S.sub===s)+'" data-sub="'+esc(s)+'">'+(s==='all'?'All subjects':esc(s))+'<span class="c">'+count(s)+'</span></button>';};
@@ -505,7 +638,8 @@ function render(){
     (past.length?'<span class="sep">Earlier:</span>'+past.map(function(s){return sb(s.name,'past');}).join(''):'')+sb('all')+'</div>';
   h+='<div class="layout"><aside class="side"><section class="card todo"><h2>To do</h2>'+
     (todo.length?'<ul>'+todo.slice(0,5).map(function(i){var st=status(i);return '<li><span class="dd'+(st[0]==='now'?' now':'')+'">'+dShort(i.due)+'</span><button class="tt" data-go="'+i.id+'">'+esc(i.title)+'<small>'+(st[0]==='now'?st[1]+' · ':'')+esc(i.subject)+'</small></button></li>';}).join('')+
-      (todo.length>5?'<li class="more">and '+(todo.length-5)+' more in the list</li>':'')+'</ul>':'<div class="none">Nothing due at the moment.</div>')+'</section></aside>';
+      (todo.length>5?'<li class="more">and '+(todo.length-5)+' more in the list</li>':'')+'</ul>':'<div class="none">Nothing due at the moment.</div>')+'</section>'+
+    (D.tutor||!D.addScores?'':'<section class="card scard"><h2>Test scores</h2><p>Tell us about a school test or mock, with photos if you have them.</p><button class="btn w" data-score="1">'+I.plus+'Submit a score</button></section>')+'</aside>';
   h+='<section class="card content">';
   var inSub=all.filter(function(i){return S.sub==='all'||i.subject===S.sub;});
   var types=TYPES.filter(function(t){return t[0]==='all'||inSub.some(function(i){return t[2](i.type);});});
@@ -523,9 +657,9 @@ function render(){
     its.slice(0,lim).forEach(function(i){
       var day=localDay(i.set),p=pd(day),m=p?MONL[p.m-1]+' '+p.y:'';
       if(m!==lastM){rows+='<div class="mon">'+m+'</div>';lastM=m;}
-      var st=status(i),open=S.open===i.id,as=/assessment|Baseline/i.test(i.type);
+      var st=i.kind==='score'?['sc',scoreShort(i)]:status(i),open=S.open===i.id,as=/assessment|Baseline/i.test(i.type);
       rows+='<button class="row" id="r-'+i.id+'" data-id="'+i.id+'" aria-expanded="'+open+'"><span class="dt">'+(p?'<b>'+p.d+'</b><i>'+MON[p.m-1]+'</i>':'')+'</span><span class="t">'+(isNew(i)?'<span class="new">New</span>':'')+hl(i.title)+(S.sub==='all'?'<small>'+esc(i.subject)+'</small>':'')+'</span>'+
-        (i.type?'<span class="tag'+(as?' as':'')+'">'+esc(i.type)+'</span>':'<span></span>')+'<span class="st '+st[0]+'">'+st[1]+'</span><span class="chev"></span></button>'+(open?'<div class="dwrap open"><div>'+detail(i)+'</div></div>':'');
+        (i.type?'<span class="tag'+(as?' as':i.kind==='score'?' sc':'')+'">'+esc(i.kind==='score'?'Score':i.type)+'</span>':'<span></span>')+'<span class="st '+st[0]+'">'+st[1]+'</span><span class="chev"></span></button>'+(open?'<div class="dwrap open"><div>'+detail(i)+'</div></div>':'');
     });
     if(its.length>lim)rows+='<button class="morebtn" data-more="'+y+'">Show '+Math.min(25,its.length-lim)+' more of '+(its.length-lim)+' remaining</button>';
     h+='<details class="yr" data-y="'+y+'"'+(S.yrs[y]?' open':'')+'><summary>'+yearLabel(k,y)+' <span class="c">'+its.length+' item'+(its.length>1?'s':'')+(due?' · '+due+' to do':'')+'</span></summary>'+rows+'</details>';
@@ -535,7 +669,19 @@ function render(){
   main.innerHTML=h;
   if(qf){var e=$('q');e.focus();e.setSelectionRange(e.value.length,e.value.length);}
 }
+function scoreShort(i){var m=String(i.marks||'').match(/^([\d.]+) out of ([\d.]+) \(([\d.]+)%\)/);return m?m[1]+'/'+m[2]+' · '+m[3]+'%':i.grade?'Grade '+i.grade:'';}
+function scoreDetail(i){
+  var r=['<div class="l"><span class="k">Test</span><span>'+dLong(i.date)+'</span></div>'];
+  if(i.marks)r.push('<div class="l"><span class="k">Marks</span><span><b style="font-weight:600">'+esc(i.marks)+'</b></span></div>');
+  if(i.grade)r.push('<div class="l"><span class="k">Grade</span><span><b style="font-weight:600">'+esc(i.grade)+'</b></span></div>');
+  if(i.note)r.push('<div class="l"><span class="k">Note</span><span class="ins">'+esc(i.note)+'</span></div>');
+  r.push('<div class="l"><span class="k">Sent</span><span>'+dLong(localDay(i.set))+' by '+(i.by==='pupil'?esc(D.kids[S.kid].first)+' (pupil page)':esc(i.by))+'</span></div>');
+  var b=[];for(var n=0;n<i.files;n++)b.push('<button class="btn" data-file="'+i.id+'" data-kind="a" data-n="'+n+'" data-title="'+esc(i.title)+'">'+(i.files>1?'<span class="n">'+(n+1)+'</span>Open file '+(n+1):I.file+'Open the photos')+'</button>');
+  if(b.length)r.push('<div class="l"><span class="k">Files</span><span class="bs">'+b.join('')+'</span></div>');
+  return '<div class="det">'+r.join('')+'</div>';
+}
 function detail(i){
+  if(i.kind==='score')return scoreDetail(i);
   var r=['<div class="l"><span class="k">Set</span><span>'+dLong(localDay(i.set))+(i.due?' · due <b style="font-weight:600">'+dLong(i.due)+'</b>':'')+'</span></div>'];
   if(i.instr)r.push('<div class="l"><span class="k">Instructions</span><span class="ins">'+esc(i.instr)+'</span></div>');
   var b=[];
@@ -560,7 +706,8 @@ main.addEventListener('click',function(e){
   }
   else if(b.dataset.id){toggleRow(b);return;}
   else if(b.dataset.paper){openView(b.dataset.title,Object.assign({api:'paper',v:'w',id:b.dataset.paper},AUTH),true);return;}
-  else if(b.dataset.file){openView(b.dataset.title,Object.assign({api:'file',id:b.dataset.file,n:b.dataset.n},AUTH),false);return;}
+  else if(b.dataset.file){openView(b.dataset.title,Object.assign({api:'file',id:b.dataset.file,n:b.dataset.n,kind:b.dataset.kind||''},AUTH),false);return;}
+  else if(b.dataset.score){scoreScreen();return;}
   else return;
   render();
 });
@@ -612,6 +759,42 @@ main.addEventListener('toggle',function(e){
   if(f){var any=[].some.call(main.querySelectorAll('details.yr'),function(x){return x.open;});f.dataset.fold=any?'close':'open';f.textContent=any?'Collapse all':'Expand all';}
 },true);
 main.addEventListener('input',function(e){if(e.target.id==='q'){S.q=e.target.value;S.open=null;render();}});
+
+/* ---------- parents: submit a score ---------- */
+function scoreScreen(){
+  var k=D.kids,kid=S.kid;window.scrollTo(0,0);
+  main.innerHTML='<div class="center card wide"><div class="back"><button class="link" id="sback">Back to the list</button></div><h1>Submit a test score</h1>'+
+    '<p>'+(k.length>1?'Choose your child, then tell us':'Tell us')+' about one school test or mock. A confirmation email will follow.</p>'+
+    scoreFormHtml({kids:k,kid:k.length>1?-1:0,subjects:SUBJ,button:'Send the score'})+'</div>';
+  $('sback').onclick=function(){render();};
+  wireScoreForm({kids:k,kid:k.length>1?-1:0,
+    send:function(p){return call(Object.assign({api:'scoreSubmit',pupil:k[p.kid].id,subject:p.subject,title:p.title,date:p.date,marks:p.marks,outOf:p.outOf,grade:p.grade,note:p.note,files:p.files},AUTH)).then(function(r){if(r&&r.ok)r.kidIdx=p.kid;return r;});},
+    expired:function(r){if(r.auth===false){setToken('');signIn();}},
+    done:function(r){
+      main.innerHTML='<div class="center card"><h1>Thank you</h1><p>The score is saved'+(r.files?' with the photos':'')+'. A confirmation email is on its way.'+
+        (r.filesWanted&&r.files<r.filesWanted?' Some files could not be saved.':'')+'</p><div class="donebtns"><button class="btn p" id="sl">Back to the list</button><button class="btn" id="sa">Add another score</button></div></div>';
+      $('sa').onclick=function(){S.kid=r.kidIdx;scoreScreen();};
+      $('sl').onclick=function(){var n=r.kidIdx;skeleton();call(LAST.req).then(function(x){if(x&&x.ok){D=x;TODAY=x.today;}pick(Math.min(n,D.kids.length-1));S.type='sc';render();}).catch(function(){pick(n);});};
+    }
+  });
+}
+/* ---------- "Not right? Remove it" link from the confirmation email (?v=r) ---------- */
+function removeLink(id,k){
+  strip('Test scores');plain('Opening…');
+  call({api:'scoreRemove',id:id,k:k}).then(function(r){
+    if(!r.ok){plain(esc(r.msg||'This link is not valid.'),true);return;}
+    var what='the '+esc(r.subject)+' score “'+esc(r.title)+'” for '+esc(r.first)+(r.date?' (test on '+dLong(r.date)+')':'');
+    if(r.removed){card('<h1>Removed</h1><p style="margin:0">'+what.charAt(0).toUpperCase()+what.slice(1)+' has been removed. Thank you.</p>');return;}
+    card('<h1>Remove this score?</h1><p>This removes '+what+'. Talent Tuition keeps a note that it was removed.</p><button class="btn p w" id="rm">Remove it</button><p class="msg" id="m" role="status"></p>');
+    $('rm').onclick=function(){
+      var b=this,m=$('m');b.disabled=true;m.className='msg';m.textContent='Removing…';
+      call({api:'scoreRemove',id:id,k:k,confirm:true}).then(function(x){
+        if(!x.ok){b.disabled=false;m.className='msg err';m.textContent=x.msg||'Please try again.';return;}
+        card('<h1>Removed</h1><p style="margin:0">'+what.charAt(0).toUpperCase()+what.slice(1)+' has been removed. Thank you.</p>');
+      }).catch(function(){b.disabled=false;m.className='msg err';m.textContent='Something went wrong. Please try again.';});
+    };
+  }).catch(function(){plain('Something went wrong. Please refresh the page.',true);});
+}
 
 /* ---------- email links (?v=w / ?v=p) ---------- */
 function emailLink(v,id,k){
@@ -795,7 +978,7 @@ function goPage(n,instant){if(n<1||n>VS.pages.length)return;VS.cur=n;VB.scrollTo
 function bar(txt,pc){VB.innerHTML='<div class="vmsg">'+txt+(pc===undefined?'':'<div class="vbar'+(pc===null?' ind':'')+'"><i style="width:'+(pc===null?35:pc)+'%"></i></div>')+'</div>';}
 
 /* Documents opened in this visit are kept (up to 4), so opening one again is instant. */
-function ckey(req){return [req.api,req.v||'',req.id,req.n||0].join(':');}
+function ckey(req){return [req.api,req.v||'',req.kind||'',req.id,req.n||0].join(':');}
 function keepDoc(k,d){if(!DOCS[k])DORDER.push(k);DOCS[k]=d;while(DORDER.length>4)delete DOCS[DORDER.shift()];}
 function openView(title,req,isPaper){
   gen++;var my=gen,key=ckey(req);resetViewer();
