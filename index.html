@@ -343,7 +343,7 @@ input.pc3{max-width:150px;text-transform:uppercase;letter-spacing:.14em;font-wei
 <script>
 (function(){
 'use strict';
-var VER='1.8';
+var VER='1.9';
 var API='https://script.google.com/macros/s/AKfycbwLmdlGBomoNXrvkXmWPM81x7V7OfJhXlN8gF5qhp3CjtXHuQpqIfUjA8Aax0ugaHe1Bg/exec';
 var LS='ttPortalSession';
 var Q=new URLSearchParams(location.search);
@@ -467,7 +467,9 @@ function prepFile(f){
 }
 
 /* One automatic retry: Google sometimes refuses a request outright (it then looks like a network error). */
+function devNo(){try{return localStorage.getItem('ttDevNo')||'';}catch(e){return '';}}
 function call(o,again){
+  if(!again&&devNo()&&o&&o.api!=='hello'&&o.dn===undefined)o=Object.assign({dn:devNo()},o);
   var ctl=window.AbortController?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort();},90000):0;
   return fetch(API,{method:'POST',body:JSON.stringify(o),signal:ctl?ctl.signal:undefined}).then(function(r){
     clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
@@ -498,21 +500,57 @@ function plain(t,err){card('<p class="msg'+(err?' err':'')+'" style="margin:0">'
 function skeleton(){main.innerHTML='<div class="sk" aria-label="Loading"><i style="width:30%;height:30px"></i><i style="width:55%"></i><i></i><i></i><i style="width:90%"></i><i></i></div>';}
 
 /* ---------- start ---------- */
-call({api:'hello'}).then(function(r){PHONE=(r&&r.phone)||'';setContact();route(r);}).catch(function(){route(null);});
+var HELLO=null;
+call({api:'hello'}).then(function(r){HELLO=r;PHONE=(r&&r.phone)||'';setContact();route(r);}).catch(function(){route(null);});
 
 function route(h){
-  var v=Q.get('v'),id=Q.get('id'),t=Q.get('t');
+  var v=Q.get('v'),id=Q.get('id'),t=Q.get('t'),dv=Q.get('device');
+  if(dv!==null){deviceSetup(dv);return;}
   if((v==='w'||v==='p')&&id){emailLink(v,id,Q.get('k')||'');return;}
   if(v==='r'&&id){removeLink(id,Q.get('k')||'');return;}
-  if(t){strip('Tutor view');loadHome({api:'home',t:t});return;}
+  if(t){strip('Tutor view');withTutor({t:t},function(tid){loadHome({api:'home',t:t,tid:tid});});return;}
   if(h&&h.on===false){card('<h1>Pupil work</h1><p>The pupil work page is not available at present. Work is still sent by email.</p>');return;}
   if(token())loadHome({api:'home',token:token()});else signIn();
 }
 
+/* ---------- naming a company Chromebook (once per device): ?device=12 ; ?device=0 removes the name ---------- */
+function deviceSetup(dv){
+  strip('Device setup');
+  var n=/^\d{1,3}$/.test(dv)?Number(dv):-1;
+  if(n===0){try{localStorage.removeItem('ttDevNo');}catch(e){}card('<h1>Device name removed</h1><p>This device is no longer named. Tutor openings on it are logged as "device not named".</p>');return;}
+  if(n<1){card('<h1>Device setup</h1><p>This setup link is not right. Use the form …/?device=12, with the number on the device label.</p>');return;}
+  card('<h1>Name this device: Device '+n+'</h1><p>Only for company devices. Tutor openings on it will be marked "Device '+n+'" and matched with the Device Use Log.</p>'+
+    (devNo()?'<p>It is named Device '+esc(devNo())+' at present.</p>':'')+
+    '<button class="btn p w" id="go">Name it Device '+n+'</button><p class="msg" id="m" role="status"></p>');
+  $('go').onclick=function(){try{localStorage.setItem('ttDevNo',String(n));}catch(e){}card('<h1>Done</h1><p>This device is now <b>Device '+n+'</b>. You can close this tab.</p>');};
+}
+
+/* ---------- tutor identity (shared devices): email once per tab, until midnight ---------- */
+function tidGet(){try{return JSON.parse(sessionStorage.getItem('ttTid')||'null');}catch(e){return null;}}
+function tidSet(o){try{if(o)sessionStorage.setItem('ttTid',JSON.stringify(o));else sessionStorage.removeItem('ttTid');}catch(e){}}
+function withTutor(ctx,go){var o=tidGet();if(o&&o.tid){go(o.tid);return;}tutorGate(ctx,go);}
+function tutorGate(ctx,go,note){
+  card('<h1>Who is opening this?</h1><p>'+(note?esc(note)+' ':'')+'Enter the email address Talent Tuition holds for you as a tutor. Everything you open is marked with your tutor code.</p>'+
+    '<label for="te" class="lb">Your tutor email</label><input id="te" type="email" autocomplete="email" spellcheck="false">'+
+    '<div style="margin-top:16px"><button class="btn p w" id="go">Continue</button></div><p class="msg" id="m" role="status"></p>'+
+    '<p class="fine">Asked once in this tab, until midnight. On a shared device, close the tab when you finish.</p>');
+  var te=$('te'),b=$('go'),m=$('m');te.focus();
+  te.onkeydown=function(e){if(e.key==='Enter')b.click();};
+  b.onclick=function(){
+    var e=te.value.trim();if(!e){m.className='msg err';m.textContent='Please enter your email address.';return;}
+    b.disabled=true;m.className='msg';m.textContent='Checking…';
+    call(Object.assign({api:'tutorId',email:e},ctx)).then(function(r){
+      b.disabled=false;
+      if(!r.ok){m.className='msg err';m.textContent=r.msg||'Please try again.';return;}
+      tidSet({tid:r.tid,code:r.code});go(r.tid);
+    }).catch(function(){b.disabled=false;m.className='msg err';m.textContent='Something went wrong. Please try again.';});
+  };
+}
+
 /* ---------- family sign-in ---------- */
-function signIn(prefill){
-  who('');strip('Parents and guardians');
-  card('<div class="step">Step 1 of 2</div><h1>See your child’s work</h1><p>Enter the email address Talent Tuition has for you. We will email you a 6-digit code.</p>'+
+function signIn(prefill,after,head,lead){
+  who('');if(!after)strip('Parents and guardians');
+  card('<div class="step">Step 1 of 2</div><h1>'+esc(head||'See your child’s work')+'</h1><p>'+esc(lead||'Enter the email address Talent Tuition has for you. We will email you a 6-digit code.')+'</p>'+
     '<label for="em" class="lb">Email address</label><input id="em" type="email" autocomplete="email" value="'+esc(prefill||'')+'">'+
     '<div style="margin-top:16px"><button class="btn p w" id="send">Send me a code</button></div><p class="msg" id="m" role="status"></p>');
   var em=$('em'),b=$('send'),m=$('m');
@@ -524,16 +562,16 @@ function signIn(prefill){
     call({api:'code',email:e}).then(function(r){
       b.disabled=false;
       if(!r.ok){m.className='msg err';m.textContent=r.msg||'Please try again.';return;}
-      codeStep(e,r.msg);
+      codeStep(e,r.msg,after,head,lead);
     }).catch(function(){b.disabled=false;m.className='msg err';m.textContent='Something went wrong. Please try again.';});
   };
 }
-function codeStep(email,note){
+function codeStep(email,note,after,head,lead){
   card('<div class="step">Step 2 of 2</div><h1>Enter your code</h1><p>'+esc(note)+'</p>'+
     '<label for="cd" class="lb">6-digit code</label><input id="cd" class="codein" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6">'+
     '<div style="margin-top:16px"><button class="btn p w" id="go">Sign in</button></div><p class="msg" id="m" role="status"></p>'+
     '<div class="alt"><button class="link" id="again">Send a new code</button><button class="link" id="other">Use a different email</button></div>'+
-    '<p class="fine">This device will stay signed in for 90 days.</p>');
+    '<p class="fine">Parents stay signed in on this device for 90 days; tutors until midnight.</p>');
   var cd=$('cd'),b=$('go'),m=$('m');
   cd.focus();
   cd.onkeydown=function(e){if(e.key==='Enter')b.click();};
@@ -542,31 +580,32 @@ function codeStep(email,note){
     call({api:'verify',email:email,code:cd.value}).then(function(r){
       b.disabled=false;
       if(!r.ok){m.className='msg err';m.textContent=r.msg;return;}
-      setToken(r.token);loadHome({api:'home',token:r.token});
+      setToken(r.token);if(after)after();else loadHome({api:'home',token:r.token});
     }).catch(function(){b.disabled=false;m.className='msg err';m.textContent='Something went wrong. Please try again.';});
   };
-  $('again').onclick=function(){signIn(email);};
-  $('other').onclick=function(){signIn('');};
+  $('again').onclick=function(){signIn(email,after,head,lead);};
+  $('other').onclick=function(){signIn('',after,head,lead);};
 }
 
 /* ---------- home ---------- */
 var AUTH=null;
 function loadHome(req){
-  AUTH=req.t?{t:req.t}:{token:req.token};LAST.req=req;
+  AUTH=req.t?{t:req.t,tid:req.tid}:{token:req.token};LAST.req=req;
   skeleton();
   call(req).then(function(r){
     if(!r.ok){
       if(r.auth===false&&!req.t){setToken('');signIn();return;}
+      if(r.tutorId&&req.t){tidSet(null);tutorGate({t:req.t},function(tid){loadHome({api:'home',t:req.t,tid:tid});},'Your tutor sign-in has ended.');return;}
       plain(esc(r.msg),true);return;
     }
     D=r;TODAY=r.today;LAST.at=Date.now();
     /* "New" = set since the previous visit on this device (the first visit marks nothing). */
     var key='ttSeen:'+(r.tutor?'t:'+String(req.t||'').split('.')[0]:r.who);
     try{var sv=sessionStorage.getItem(key);if(sv===null){sv=localStorage.getItem(key)||'';sessionStorage.setItem(key,sv);localStorage.setItem(key,new Date().toISOString());}SINCE=sv;}catch(e){SINCE='';}
-    if(r.tutor){who('Opened from the tutor interface');}
+    if(r.tutor){who('<span class="sig">Tutor <b>'+esc(r.code||'')+'</b>'+(devNo()?' · Device '+esc(devNo()):'')+' · </span><a href="#" id="out">Not you?</a>');}
     else{strip('Parents and guardians');who('<span class="sig">Signed in as <b>'+esc(r.who)+'</b> · </span><a href="#" id="out">Sign out</a>');}
     var out=$('out');
-    if(out)out.onclick=function(e){e.preventDefault();setToken('');D=null;signIn();};
+    if(out)out.onclick=function(e){e.preventDefault();D=null;if(r.tutor){tidSet(null);who('');tutorGate({t:req.t},function(tid){loadHome({api:'home',t:req.t,tid:tid});});return;}setToken('');signIn();};
     if(!r.kids.length){card('<p style="margin:0">No pupils are linked to this email address. If you think this is wrong, please contact Talent Tuition'+(PHONE?' on '+esc(PHONE):'')+'.</p>');return;}
     pick(0);
   }).catch(function(){plain('Something went wrong. Please refresh the page.',true);});
@@ -799,30 +838,30 @@ function removeLink(id,k){
 /* ---------- email links (?v=w / ?v=p) ---------- */
 function emailLink(v,id,k){
   strip(v==='p'?'Assessment Bank preview':'Pupil work');
-  var tk=token();
-  if(v==='w'&&tk){
-    plain('Opening…');
-    call({api:'paper',v:'w',id:id,token:tk}).then(function(r){
-      if(r.ok){gateDone(r,true);}else gate(v,id,k);
-    }).catch(function(){gate(v,id,k);});
-    return;
-  }
-  gate(v,id,k);
+  var tk=token(),again=function(){emailLink(v,id,k);};
+  if(!tk&&!k){linkSignIn(v,again);return;}
+  var tid='';
+  if(v==='p'&&k&&!tk){var o=tidGet();if(!o||!o.tid){tutorGate({v:v,id:id,k:k},function(){emailLink(v,id,k);});return;}tid=o.tid;}
+  plain('Opening…');
+  var req={api:'paper',v:v,id:id};if(tk)req.token=tk;if(k){req.k=k;if(v==='w')req.dev=devId();}if(tid)req.tid=tid;
+  call(req).then(function(r){
+    if(r.ok){gateDone(r,true);return;}
+    if(r.tutorId){tidSet(null);tutorGate({v:v,id:id,k:k},function(){emailLink(v,id,k);},'Your tutor sign-in has ended.');return;}
+    if(r.signin||r.auth===false){var note='';if(k&&!tk){note=r.msg||'';var k0=k;k='';again=function(){emailLink(v,id,v==='w'?k0:'');};}setToken('');linkSignIn(v,again,note);return;}
+    card('<h1>The paper</h1><p>'+esc(r.msg||'Not available.')+'</p><div class="alt"><button class="link" id="sw">Sign in with a different email</button></div>');
+    $('sw').onclick=function(){setToken('');linkSignIn(v,again);};
+  }).catch(function(){plain('Something went wrong. Please try again.',true);});
 }
-function gate(v,id,k){
-  var ask=v==='p'?'Enter your tutor email address to view this paper.':'Enter the email address this work was sent to.';
-  card('<h1>View the paper</h1><p>'+ask+'</p><label for="em" class="lb">Email address</label><input id="em" type="email" autocomplete="email">'+
-    '<div style="margin-top:16px"><button class="btn p w" id="go">View the paper</button></div><p class="msg" id="m" role="status"></p>');
-  var em=$('em'),b=$('go'),m=$('m');
-  em.focus();em.onkeydown=function(e){if(e.key==='Enter')b.click();};
-  b.onclick=function(){
-    b.disabled=true;m.className='msg';m.textContent='Checking…';
-    call({api:'paper',v:v,id:id,k:k,email:em.value}).then(function(r){
-      b.disabled=false;
-      if(!r.ok){m.className='msg err';m.textContent=r.msg||'Not available.';return;}
-      m.textContent='';gateDone(r,false);
-    }).catch(function(){b.disabled=false;m.className='msg err';m.textContent='Something went wrong. Please try again.';});
-  };
+function devId(){
+  var d='';try{d=localStorage.getItem('ttDev')||'';}catch(e){}
+  if(!/^[a-f0-9]{32}$/.test(d)){var a=new Uint8Array(16);crypto.getRandomValues(a);d=Array.prototype.map.call(a,function(x){return('0'+x.toString(16)).slice(-2);}).join('');try{localStorage.setItem('ttDev',d);}catch(e){}}
+  return d;
+}
+function linkSignIn(v,after,note){
+  signIn('',after,v==='p'?'Tutors: sign in to preview':'Sign in to view the paper',
+    note?note+(v==='p'?' Or sign in: enter your tutor email address and we will email you a 6-digit code.':' Enter the email address this work was sent to. We will email you a 6-digit code.'):
+    v==='p'?'Enter the email address Talent Tuition holds for you as a tutor. We will email you a 6-digit code.'
+      :'Enter the email address this work was sent to. We will email you a 6-digit code.');
 }
 function gateDone(r,signedIn){
   card('<h1>'+esc(r.title||'The paper')+'</h1><p>The paper is open.</p><button class="btn p w" id="re">Show it again</button>'+
@@ -990,7 +1029,7 @@ function openView(title,req,isPaper){
   if(isPaper){
     call(req).then(function(r){
       if(my!==gen)return;
-      if(!r.ok){bar(esc(r.msg||'Not available.'));return;}
+      if(!r.ok){if(r.tutorId)tidSet(null);bar(esc(r.tutorId?'Your tutor sign-in has ended. Please refresh the page.':(r.msg||'Not available.')));return;}
       keepDoc(key,{title:r.title,mime:'application/pdf',data:r.data,mark:r.mark,dl:false,fname:''});
       showDoc(r.title,'application/pdf',r.data,r.mark,false,'',key);
     }).catch(fail);
@@ -1001,12 +1040,12 @@ function openView(title,req,isPaper){
   (function get(part){
     call(Object.assign({},req,{part:part})).then(function(r){
       if(my!==gen)return;
-      if(!r.ok){bar(esc(r.msg||'Not available.'));return;}
+      if(!r.ok){if(r.tutorId)tidSet(null);bar(esc(r.tutorId?'Your tutor sign-in has ended. Please refresh the page.':(r.msg||'Not available.')));return;}
       first=first||r;chunks[part]=r.data;
       if(r.parts>1)bar('Opening… '+Math.round(100*(part+1)/r.parts)+'%',Math.round(100*(part+1)/r.parts));
       if(part+1<r.parts){get(part+1);return;}
-      keepDoc(key,{title:first.name||title,mime:first.mime,data:chunks,mark:'',dl:true,fname:first.name});
-      showDoc(first.name||title,first.mime,chunks,'',true,first.name,key);
+      keepDoc(key,{title:first.name||title,mime:first.mime,data:chunks,mark:first.mark||'',dl:!first.mark,fname:first.name});
+      showDoc(first.name||title,first.mime,chunks,first.mark||'',!first.mark,first.name,key);
     }).catch(fail);
   })(0);
 }
