@@ -343,7 +343,7 @@ input.pc3{max-width:150px;text-transform:uppercase;letter-spacing:.14em;font-wei
 <script>
 (function(){
 'use strict';
-var VER='1.9.1';
+var VER='1.10';
 var API='https://script.google.com/macros/s/AKfycbwLmdlGBomoNXrvkXmWPM81x7V7OfJhXlN8gF5qhp3CjtXHuQpqIfUjA8Aax0ugaHe1Bg/exec';
 var LS='ttPortalSession';
 var Q=new URLSearchParams(location.search);
@@ -731,8 +731,11 @@ function detail(i){
   if(i.instr)r.push('<div class="l"><span class="k">Instructions</span><span class="ins">'+esc(i.instr)+'</span></div>');
   var b=[];
   if(i.paper)b.push('<button class="btn p" data-paper="'+i.id+'" data-title="'+esc(i.title)+'">'+I.eye+'View the paper</button>');
+  if(i.ms)b.push('<button class="btn" data-ms="'+i.id+'" data-title="'+esc(i.title)+'">'+I.eye+'View the mark scheme</button>');
   for(var n=0;n<i.files;n++)b.push('<button class="btn" data-file="'+i.id+'" data-n="'+n+'" data-title="'+esc(i.title)+'">'+(i.files>1?'<span class="n">'+(n+1)+'</span>Open file '+(n+1):I.file+'Open the work')+'</button>');
   r.push('<div class="l"><span class="k">Work</span>'+(b.length?'<span class="bs">'+b.join('')+'</span>':'<span>No file: see the instructions.</span>')+'</div>');
+  if(D.tutor&&i.ms)r.push('<div class="l"><span class="k">Mark scheme</span><span id="msr-'+i.id+'">'+(i.msReleased?'Released to the family.':
+    'Not yet released to the family. <button class="link" data-rel="'+i.id+'">Release the mark scheme</button>')+'</span></div>');
   return '<div class="det">'+r.join('')+'</div>';
 }
 main.addEventListener('click',function(e){
@@ -751,11 +754,22 @@ main.addEventListener('click',function(e){
   }
   else if(b.dataset.id){toggleRow(b);return;}
   else if(b.dataset.paper){openView(b.dataset.title,Object.assign({api:'paper',v:'w',id:b.dataset.paper},AUTH),true);return;}
+  else if(b.dataset.ms){openView(b.dataset.title+' (mark scheme)',Object.assign({api:'paper',v:'w',id:b.dataset.ms,ms:1},AUTH),true);return;}
+  else if(b.dataset.rel){msRelease(b);return;}
   else if(b.dataset.file){openView(b.dataset.title,Object.assign({api:'file',id:b.dataset.file,n:b.dataset.n,kind:b.dataset.kind||''},AUTH),false);return;}
   else if(b.dataset.score){scoreScreen();return;}
   else return;
   render();
 });
+/* v1.10: tutor releases a mark scheme (two clicks: the first asks for confirmation). */
+function msRelease(b){
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Click again to release it to the family';return;}
+  var id=b.dataset.rel,box=$('msr-'+id);box.textContent='Releasing…';
+  call(Object.assign({api:'msRelease',id:id},AUTH)).then(function(r){
+    if(!r.ok){box.textContent=r.tutorId?'Your tutor sign-in has ended. Please refresh the page.':(r.msg||'Not released.');return;}
+    var it=itemById(id);if(it)it.msReleased=true;box.textContent='Released to the family.';
+  }).catch(function(){box.textContent='Something went wrong. Please refresh and try again.';});
+}
 /* Rows open and close in place (no redraw), one at a time. */
 function closeDet(row){
   row.setAttribute('aria-expanded','false');var w=row.nextElementSibling;
@@ -843,19 +857,20 @@ function removeLink(id,k){
 
 /* ---------- email links (?v=w / ?v=p) ---------- */
 function emailLink(v,id,k){
-  strip(v==='p'?'Assessment Bank preview':'Pupil work');
+  var ms=Q.get('ms')==='1';
+  strip((v==='p'?'Assessment Bank preview':'Pupil work')+(ms?' · mark scheme':''));
   var tk=token(),again=function(){emailLink(v,id,k);};
   if(!tk&&!k){linkSignIn(v,again);return;}
   var tid='';
   if(v==='p'&&k&&!tk){var o=tidGet();if(!o||!o.tid){tutorGate({v:v,id:id,k:k},function(){emailLink(v,id,k);});return;}tid=o.tid;}
   plain('Opening…');
-  var req={api:'paper',v:v,id:id};if(tk)req.token=tk;if(k){req.k=k;if(v==='w')req.dev=devId();}if(tid)req.tid=tid;
+  var req={api:'paper',v:v,id:id};if(ms)req.ms=1;if(tk)req.token=tk;if(k){req.k=k;if(v==='w')req.dev=devId();}if(tid)req.tid=tid;
   call(req).then(function(r){
     if(r.ok){gateDone(r,true);return;}
     if(r.tutorId){tidSet(null);tutorGate({v:v,id:id,k:k},function(){emailLink(v,id,k);},'Your tutor sign-in has ended.');return;}
     if(r.signin||r.auth===false){var note='';if(k&&!tk){note=r.msg||'';var k0=k;k='';again=function(){emailLink(v,id,v==='w'?k0:'');};}setToken('');linkSignIn(v,again,note);return;}
-    card('<h1>The paper</h1><p>'+esc(r.msg||'Not available.')+'</p><div class="alt"><button class="link" id="sw">Sign in with a different email</button></div>');
-    $('sw').onclick=function(){setToken('');linkSignIn(v,again);};
+    card('<h1>'+(ms?'The mark scheme':'The paper')+'</h1><p>'+esc(r.msg||'Not available.')+'</p>'+(r.final?'':'<div class="alt"><button class="link" id="sw">Sign in with a different email</button></div>'));
+    if(!r.final)$('sw').onclick=function(){setToken('');linkSignIn(v,again);};
   }).catch(function(){plain('Something went wrong. Please try again.',true);});
 }
 function devId(){
@@ -1023,7 +1038,7 @@ function goPage(n,instant){if(n<1||n>VS.pages.length)return;VS.cur=n;VB.scrollTo
 function bar(txt,pc){VB.innerHTML='<div class="vmsg">'+txt+(pc===undefined?'':'<div class="vbar'+(pc===null?' ind':'')+'"><i style="width:'+(pc===null?35:pc)+'%"></i></div>')+'</div>';}
 
 /* Documents opened in this visit are kept (up to 4), so opening one again is instant. */
-function ckey(req){return [req.api,req.v||'',req.kind||'',req.id,req.n||0].join(':');}
+function ckey(req){return [req.api,req.v||'',req.kind||'',req.id,req.n||0,req.ms?'ms':''].join(':');}
 function keepDoc(k,d){if(!DOCS[k])DORDER.push(k);DOCS[k]=d;while(DORDER.length>4)delete DOCS[DORDER.shift()];}
 function openView(title,req,isPaper){
   gen++;var my=gen,key=ckey(req);resetViewer();
