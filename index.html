@@ -182,6 +182,11 @@ mark{background:rgba(214,66,74,.18);color:inherit;border-radius:3px;padding:0 1p
 .row[aria-expanded=true] .chev{transform:rotate(-135deg);margin-top:4px}
 .det{padding:6px 18px 18px 80px;background:var(--soft);display:grid;gap:10px;font-size:16px;border-top:0}
 .det .l{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start}
+.ask{border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ink);padding:22px 24px;max-width:440px;width:calc(100% - 32px)}
+.ask::backdrop{background:rgba(0,0,0,.45)}
+.ask h2{margin:0 0 8px;font-size:20px;font-weight:600}
+.ask p{margin:0 0 16px;color:var(--mute);font-size:16px}
+.ask .bs{display:flex;gap:10px;flex-wrap:wrap}
 .det .k{color:var(--mute);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;padding-top:3px}
 .det .ins{white-space:pre-wrap}
 .det .bs{display:flex;flex-wrap:wrap;gap:10px}
@@ -343,7 +348,7 @@ input.pc3{max-width:150px;text-transform:uppercase;letter-spacing:.14em;font-wei
 <script>
 (function(){
 'use strict';
-var VER='1.10';
+var VER='1.11';
 var API='https://script.google.com/macros/s/AKfycbwLmdlGBomoNXrvkXmWPM81x7V7OfJhXlN8gF5qhp3CjtXHuQpqIfUjA8Aax0ugaHe1Bg/exec';
 var LS='ttPortalSession';
 var Q=new URLSearchParams(location.search);
@@ -727,7 +732,8 @@ function scoreDetail(i){
 }
 function detail(i){
   if(i.kind==='score')return scoreDetail(i);
-  var r=['<div class="l"><span class="k">Set</span><span>'+dLong(localDay(i.set))+(i.due?' · due <b style="font-weight:600">'+dLong(i.due)+'</b>':'')+'</span></div>'];
+  var r=['<div class="l"><span class="k">Set</span><span>'+dLong(localDay(i.set))+'</span></div>'];
+  if(i.due)r.push('<div class="l"><span class="k">Due</span><span><b style="font-weight:600">'+dLong(i.due)+'</b></span></div>');
   if(i.instr)r.push('<div class="l"><span class="k">Instructions</span><span class="ins">'+esc(i.instr)+'</span></div>');
   var b=[];
   if(i.paper)b.push('<button class="btn p" data-paper="'+i.id+'" data-title="'+esc(i.title)+'">'+I.eye+'View the paper</button>');
@@ -735,7 +741,7 @@ function detail(i){
   for(var n=0;n<i.files;n++)b.push('<button class="btn" data-file="'+i.id+'" data-n="'+n+'" data-title="'+esc(i.title)+'">'+(i.files>1?'<span class="n">'+(n+1)+'</span>Open file '+(n+1):I.file+'Open the work')+'</button>');
   r.push('<div class="l"><span class="k">Work</span>'+(b.length?'<span class="bs">'+b.join('')+'</span>':'<span>No file: see the instructions.</span>')+'</div>');
   if(D.tutor&&i.ms)r.push('<div class="l"><span class="k">Mark scheme</span><span id="msr-'+i.id+'">'+(i.msReleased?'Released to the family.':
-    'Not yet released to the family. <button class="link" data-rel="'+i.id+'">Release the mark scheme</button>')+'</span></div>');
+    D.msRelease?'Not yet released to the family. <button class="link" data-rel="'+i.id+'">Release the mark scheme</button>':'Not yet released to the family. Only a senior tutor can release it.')+'</span></div>');
   return '<div class="det">'+r.join('')+'</div>';
 }
 main.addEventListener('click',function(e){
@@ -761,10 +767,18 @@ main.addEventListener('click',function(e){
   else return;
   render();
 });
-/* v1.10: tutor releases a mark scheme (two clicks: the first asks for confirmation). */
+/* v1.11: tutor releases a mark scheme after a pop-up: "Has this been approved by Minesh?" */
 function msRelease(b){
-  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Click again to release it to the family';return;}
-  var id=b.dataset.rel,box=$('msr-'+id);box.textContent='Releasing…';
+  var id=b.dataset.rel,d=document.createElement('dialog');d.className='ask';
+  d.innerHTML='<h2>Has this been approved by Minesh?</h2><p>Releasing lets the family see this mark scheme on the pupil work page. It is logged with your tutor code.</p>'+
+    '<div class="bs"><button class="btn p" value="yes">Yes, release it</button><button class="btn" value="no">Cancel</button></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click',function(e){var x=e.target.closest('button');if(x){d.close(x.value);}else if(e.target===d)d.close('no');});
+  d.addEventListener('close',function(){var ok=d.returnValue==='yes';d.remove();if(ok)msReleaseGo(id);else b.focus();});
+  d.showModal();d.querySelector('[value=no]').focus();
+}
+function msReleaseGo(id){
+  var box=$('msr-'+id);box.textContent='Releasing…';
   call(Object.assign({api:'msRelease',id:id},AUTH)).then(function(r){
     if(!r.ok){box.textContent=r.tutorId?'Your tutor sign-in has ended. Please refresh the page.':(r.msg||'Not released.');return;}
     var it=itemById(id);if(it)it.msReleased=true;box.textContent='Released to the family.';
